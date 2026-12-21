@@ -1,0 +1,9 @@
+out/
+.vs/
+.vscode/
+.idea/
+tmp/
+cmake-build-debug*/
+build/
+config.hfg
+logging/

@@ -1,3 +1,6 @@
-[submodule "Henifig"]
-	path = Henifig
-	url = https://github.com/Henonicks/Henifig
+[submodule "curlcpp"]
+	path = curlcpp
+	url = https://github.com/JosephP91/curlcpp
+[submodule "FTM"]
+	path = FTM
+	url = https://github.com/Henonicks/FTM

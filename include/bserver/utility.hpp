@@ -20,14 +20,37 @@
 #include <ctime>
 #include <sstream>
 #include <iomanip>
+
 #include <crow/utility.h>
+
+#include "dpptgg/timestamp.hpp"
 
 // stolen from D++ (src/dpp/utility.cpp)
 inline std::string current_date_time() {
 	const auto t = std::time(nullptr);
-	tm timedata;
+	tm timedata{};
 	localtime_r(&t, &timedata);
 	std::stringstream s;
 	s << std::put_time(&timedata, "%Y-%m-%d %H:%M:%S");
 	return crow::utility::trim(s.str()).data();
+}
+
+inline std::string event_date_time(const time_t event_start) {
+	tm timedata{};
+	localtime_r(&event_start, &timedata);
+	std::stringstream s;
+	s << std::put_time(&timedata, "%d-%m-%Y @ %H:%M");
+	return crow::utility::trim(s.str()).data();
+}
+
+inline time_t get_unix_timestamp(const dpptgg::datetime& datetime) {
+	tm timedata = {
+		.tm_sec = 0,
+		.tm_min = datetime.minute,
+		.tm_hour = datetime.hour,
+		.tm_mday = datetime.day,
+		.tm_mon = datetime.month - 1, // ah yes I love my 0-11 months
+		.tm_year = datetime.year - 1900,
+	};
+	return timegm(&timedata);
 }

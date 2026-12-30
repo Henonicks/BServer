@@ -7,3 +7,5 @@ cmake-build-debug*/
 build/
 config.hfg
 logging/
+resources/FUNaments/*/leaderboard.html
+meta/

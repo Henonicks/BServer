@@ -1,11 +1,10 @@
 body {
-    background-image: url('assets/background.png');
     background-attachment: fixed;
     background-repeat: no-repeat;
     background-size: cover;
 }
 
-@media (max-aspect-ratio: 16/9) {
+@media (max-aspect-ratio: 16/10) {
     body {
         background-attachment: scroll;
     }
@@ -68,10 +67,19 @@ html {
     background-color: rgba(69, 25, 25, 0.3);
 }
 
+.jolly tbody {
+    background-image: url("assets/jolly/snow.webp");
+    background-size: 50%;
+}
+
 .leaderboard th,
 .leaderboard td {
     padding: 9px 12px;
     border: 3px solid rgb(232, 93, 93);
+}
+
+.leaderboard td footer.point-gain {
+    font-size: 9px;
 }
 
 .leaderboard tr th:not(:last-child),
@@ -89,7 +97,11 @@ html {
 .leaderboard tbody tr td.multistat-total {
     font-weight: bold;
     text-shadow: 0 0 6px rgb(255, 255, 255);
-    border-left-width: 5px;
+    font-size: 25px;
+}
+
+.leaderboard tbody tr td.player {
+    font-size: 22px;
 }
 
 .leaderboard tbody tr:last-of-type {
@@ -101,10 +113,18 @@ html {
     border-left-width: 5px;
 }
 
+.leaderboard tbody tr td.multistat-total {
+    border-left-width: 4px;
+}
+
+.leaderboard tbody tr td.fair-placement {
+    border-top: none;
+}
+
 .leaderboard tbody tr td.na {
-    background-color: rgba(80, 7, 10, 100%);
+    background-color: rgba(80, 7, 10, 75%);
     font-style: italic;
-    font-size: 15px;
+    font-size: 30px;
 }
 
 .leaderboard thead {

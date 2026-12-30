@@ -27,7 +27,7 @@ struct logfile_t {
 	logfile_t* backup;
 	std::ofstream stream{};
 	std::string filename{};
-	explicit logfile_t(std::string_view const filename, logfile_t* const backup = nullptr) : backup{backup}, filename{filename} {}
+	explicit logfile_t(const std::string_view filename, logfile_t* const backup = nullptr) : backup{backup}, filename{filename} {}
 
 	std::stringstream buffer{};
 };

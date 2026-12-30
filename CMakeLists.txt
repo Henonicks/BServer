@@ -7,11 +7,13 @@ project(${PROJECT_NAME})
 
 set(CMAKE_CXX_STANDARD 20)
 
-add_subdirectory(Henifig)
 find_package(Crow)
+add_subdirectory(curlcpp)
+add_subdirectory(FTM)
 
 aux_source_directory("src" coresrc)
-add_executable(${PROJECT_NAME} ${coresrc})
+aux_source_directory("src/dpptgg" shit_i_stole_from_myself_dpptgg_edition)
+add_executable(${PROJECT_NAME} ${coresrc} ${shit_i_stole_from_myself_dpptgg_edition})
 
 target_include_directories(${PROJECT_NAME} PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -19,6 +21,7 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 )
 
 target_link_libraries(${PROJECT_NAME}
-    henifig
     Crow::Crow
+    curlcpp
+    ftml
 )

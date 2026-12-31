@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
 ***************************************************************************/
-// From https://github.com/Henonicks/sleep-Deprived_Jonas
+
 
 #pragma once
 
@@ -246,9 +246,8 @@ inline void register_dynamic_endpoints(crow_app_t& app) {
 
 	CROW_ROUTE(app, "/FUNaments/<int>/leaderboard.html") ([](const crow::request& request, crow::response& response, const int funament_num) {
 		const std::string_view request_relative = std::string_view(request.raw_url).substr(1);
-		const auto serve_leaderboard_file = [&request, &response] {
-			response.set_static_file_info_unsafe(RESOURCES_PATH.string() + request.raw_url);
-			response.end();
+		const auto serve_leaderboard_file = [&request_relative, &response] {
+			response.set_static_file_info_unsafe(RESOURCES_PATH / request_relative);
 		};
 		try {
 			const stdfs::path relevant_meta_dir = META_PATH / std::format("FUNaments/{}/leaderboard", funament_num);
@@ -259,8 +258,7 @@ inline void register_dynamic_endpoints(crow_app_t& app) {
 			}
 			const std::string meta_path_str = meta_path.string();
 			henifig::config_t meta(meta_path_str);
-			const auto clock = std::chrono::system_clock::now();
-			const time_t now = std::chrono::duration_cast <std::chrono::seconds>(clock.time_since_epoch()).count();
+			const time_t now = std::chrono::duration_cast <std::chrono::seconds>(std::chrono::utc_clock::now().time_since_epoch()).count();
 			const time_t event_start = meta["event_start"];
 			const auto event_month = static_cast <unsigned>(std::chrono::year_month_day(std::chrono::floor <std::chrono::days>(std::chrono::sys_time(std::chrono::seconds(event_start)))).month()); // evil amalgamation of bullshit to get the month of the event start
 			const std::string& scrim_type = meta["scrim_type"];
@@ -268,10 +266,9 @@ inline void register_dynamic_endpoints(crow_app_t& app) {
 			const bool ended = meta["ended"];
 			const bool active = meta["active"];
 			if (event_start <= now) {
-				const bool jolly = event_month == 12 || event_month <= 2;
 				std::string funament_num_str = std::to_string(funament_num);
 				if (active) {
-					std::ofstream match_file(META_PATH / request_relative / "matches.csv");
+					std::ofstream match_file(relevant_meta_dir / "matches.csv");
 					if (!match_file.is_open()) {
 						logger::log("Failed to open the match file!");
 						response.code = INTERNAL_SERVER_ERROR;
@@ -288,47 +285,51 @@ inline void register_dynamic_endpoints(crow_app_t& app) {
 						logger::log(std::format("Failed to access the tracker! what: {}", e.what()));
 					}
 				}
-				const std::string matches_path = relevant_meta_dir / "matches.csv";
-				const std::string players_path = relevant_meta_dir / "players.txt";
-				const std::string output_path = (RESOURCES_PATH / request_relative);
-				const std::string spec_path = (FTM_SPEC_PATH / (scrim_type + ".hfg"));
-				try {
-					ftm::convert({
-						.jolly = jolly,
-						.input_file = matches_path,
-						.player_file = players_path,
-						.output_file = output_path,
-						.scrim_type_str = scrim_type,
-						.spec_file = spec_path,
-						.max_matches = max_matches,
-						.funament_number = funament_num,
-						.funament_date_time = event_date_time(event_start),
-					});
+			}
+			else {
+				response.code = NOT_FOUND;
+				return;
+			}
+			const bool jolly = event_month == 12 || event_month <= 2;
+			const std::string matches_path = relevant_meta_dir / "matches.csv";
+			const std::string players_path = relevant_meta_dir / "players.txt";
+			const std::string output_path = (RESOURCES_PATH / request_relative);
+			const std::string spec_path = (FTM_SPEC_PATH / (scrim_type + ".hfg"));
+			try {
+				ftm::convert({
+					.jolly = jolly,
+					.input_file = matches_path,
+					.player_file = players_path,
+					.output_file = output_path,
+					.scrim_type_str = scrim_type,
+					.spec_file = spec_path,
+					.max_matches = max_matches,
+					.funament_number = funament_num,
+					.funament_date_time = event_date_time(event_start),
+				});
+			}
+			catch (const std::exception& e) {
+				logger::log(std::format("csv-to-html conversion failed! what(): ", e.what()));
+			}
+			static std::mutex cfg_mutex;
+			std::lock_guard L(cfg_mutex);
+			if (ended && active) {
+				std::string cfg = meta.get_content(); // can't be bothered to make a dump function in Henifig, not at the moment at least
+				meta.clear();
+				constexpr std::string_view active_slice = "/active\\";
+				size_t pos = cfg.find(active_slice);
+				pos = cfg.find("true", pos);
+				cfg.replace(pos, 4, "false");
+				if (cfg.back() != '\n') {
+					cfg += '\n';
 				}
-				catch (const std::exception& e) {
-					logger::log(std::format("csv-to-html conversion failed! what(): ", e.what()));
-				}
-				static std::mutex cfg_mutex;
-				std::lock_guard L(cfg_mutex);
-				if (ended && active) {
-					std::string cfg = meta.get_content(); // can't be bothered to make a dump function in Henifig, not at the moment at least
-					meta.clear();
-					constexpr std::string_view active_slice = "/active\\";
-					size_t pos = cfg.find(active_slice);
-					pos = cfg.find("true", pos);
-					cfg.replace(pos, 4, "false");
-					if (cfg.back() != '\n') {
-						cfg += '\n';
-					}
-					std::ofstream cfg_file(meta_path);
-					cfg_file << cfg << std::flush;
-				}
+				std::ofstream cfg_file(meta_path);
+				cfg_file << cfg << std::flush;
 			}
 			serve_leaderboard_file();
 		}
 		catch (...) {
 			response.code = INTERNAL_SERVER_ERROR;
-			response.end();
 		}
 	});
 
@@ -384,7 +385,7 @@ inline void register_dynamic_endpoints(crow_app_t& app) {
 				}
 				max_matches = csv2json::stoi(json["max_matches"].get <std::string>());
 				if (json.contains("active")) { // special case as I might wanna use this to create metadata after a tournament's over
-					ended = json["active"];
+					active = json["active"];
 				}
 				if (json.contains("ended")) { // same here
 					ended = json["ended"];

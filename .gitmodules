@@ -4,3 +4,6 @@
 [submodule "FTM"]
 	path = FTM
 	url = https://github.com/Henonicks/FTM
+[submodule "sanmake"]
+	path = sanmake
+	url = https://gitlab.com/niansa/sanmake

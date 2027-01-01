@@ -276,8 +276,8 @@ inline void register_dynamic_endpoints(crow_app_t& app) {
 					}
 					const std::string curr_tracker_url = get_tracker_url(funament_num);
 					const cpr::Response r = cpr::Get(cpr::Url(get_tracker_url(funament_num)));
-					if (r.status_code % 100 != 2) {
-						logger::log(std::format("Failed to access the tracker! Body:", r.text));
+					if (r.status_code / 100 != 2) {
+						logger::log(std::format("Failed to access the tracker! Status: {}, Body: {}", r.status_code, r.text));
 						response.code = INTERNAL_SERVER_ERROR;
 						return;
 					}

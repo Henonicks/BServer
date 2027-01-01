@@ -32,7 +32,7 @@
 #define CROW_STATIC_DIRECTORY "../resources"
 #define CROW_STATIC_ENDPOINT "/<path>"
 #include <crow.h>
-#include <curl_easy.h>
+#include <cpr/cpr.h>
 
 #include "csv2json/csv2json.hpp"
 
@@ -274,16 +274,14 @@ inline void register_dynamic_endpoints(crow_app_t& app) {
 						response.code = INTERNAL_SERVER_ERROR;
 						return;
 					}
-					curl::curl_ios <std::ostream> writer(match_file);
-					curl::curl_easy easy_request(writer);
 					const std::string curr_tracker_url = get_tracker_url(funament_num);
-					easy_request.add <CURLOPT_URL>(curr_tracker_url.c_str());
-					try {
-						easy_request.perform();
+					const cpr::Response r = cpr::Get(cpr::Url(get_tracker_url(funament_num)));
+					if (r.status_code % 100 != 2) {
+						logger::log(std::format("Failed to access the tracker! Body:", r.text));
+						response.code = INTERNAL_SERVER_ERROR;
+						return;
 					}
-					catch (const std::exception& e) {
-						logger::log(std::format("Failed to access the tracker! what: {}", e.what()));
-					}
+					match_file << r.text;
 				}
 			}
 			else {

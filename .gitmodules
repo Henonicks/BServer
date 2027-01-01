@@ -1,9 +1,9 @@
-[submodule "curlcpp"]
-	path = curlcpp
-	url = https://github.com/JosephP91/curlcpp
 [submodule "FTM"]
 	path = FTM
 	url = https://github.com/Henonicks/FTM
 [submodule "sanmake"]
 	path = sanmake
 	url = https://gitlab.com/niansa/sanmake
+[submodule "libcpr"]
+	path = libcpr
+	url = https://github.com/libcpr/cpr

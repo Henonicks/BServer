@@ -7,7 +7,6 @@ project(${PROJECT_NAME})
 
 set(CMAKE_CXX_STANDARD 20)
 
-add_subdirectory(curlcpp)
 
 if (ENABLE_SANMAKE EQUAL 1)
     message(STATUS "Enabling sanmake")
@@ -17,6 +16,7 @@ endif()
 
 find_package(Crow)
 add_subdirectory(FTM)
+add_subdirectory(libcpr)
 
 aux_source_directory("src" coresrc)
 aux_source_directory("src/sdj" shit_i_stole_from_myself_sdj_edition)
@@ -30,6 +30,6 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 
 target_link_libraries(${PROJECT_NAME}
     Crow::Crow
-    curlcpp
+    cpr
     ftml
 )

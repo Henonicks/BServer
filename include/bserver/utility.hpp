@@ -39,7 +39,7 @@ inline std::string event_date_time(const time_t event_start) {
 	tm timedata{};
 	localtime_r(&event_start, &timedata);
 	std::stringstream s;
-	s << std::put_time(&timedata, "%d-%m-%Y @ %H:%M");
+	s << std::put_time(&timedata, "%d.%m.%Y @ %H:%M");
 	return crow::utility::trim(s.str()).data();
 }
 

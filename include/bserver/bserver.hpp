@@ -447,12 +447,14 @@ inline void register_dynamic_endpoints(crow_app_t& app) {
 				logger::log(std::format("Failed to parse or something - what(): {}", e.what()));
 				response.code = INTERNAL_SERVER_ERROR;
 				response.end();
+				return;
 			}
 		}
 		catch (const std::exception& e) {
 			logger::log(std::format("Uncaught exception: {}", e.what()));
 			response.code = INTERNAL_SERVER_ERROR;
 			response.end();
+			return;
 		}
 		response.code = NO_CONTENT;
 		response.end();

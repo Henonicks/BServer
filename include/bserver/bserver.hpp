@@ -245,7 +245,7 @@ inline void register_dynamic_endpoints(crow_app_t& app) {
 	});
 
 	CROW_ROUTE(app, "/FUNaments/<int>/leaderboard.html") ([](const crow::request& request, crow::response& response, const int funament_num) {
-		const std::string_view request_relative = std::string_view(request.raw_url).substr(1);
+		const std::string_view request_relative = std::string_view(request.url).substr(1);
 		const auto serve_leaderboard_file = [&request_relative, &response] {
 			if (!response.is_completed()) {
 				response.set_static_file_info_unsafe(RESOURCES_PATH / request_relative);

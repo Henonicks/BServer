@@ -87,6 +87,20 @@ inline std::string to_lower(std::string str) {
 	return str;
 }
 
+inline std::string get_mime_type(const std::string_view path) {
+	const size_t pos = path.find_last_of('.');
+	return crow::response::get_mime_type(path.substr(pos + 1).data());
+}
+
+inline bool is_asset(const std::string_view mime_type) {
+	return mime_type.starts_with("audio") || mime_type.starts_with("image") || mime_type.starts_with("video");
+}
+
+inline bool is_asset_file(const std::string_view path) {
+	const std::string mime_type = get_mime_type(path);
+	return mime_type.starts_with("audio") || mime_type.starts_with("image") || mime_type.starts_with("video");
+}
+
 struct the_best_middleware_ever_made {
 	struct context {};
 
@@ -152,6 +166,10 @@ struct the_best_middleware_ever_made {
 			}
 			else {
 				logger::log("The request hit a file. I'll let Crow handle that one.");
+				const std::string curr_path_str = curr_path.string();
+				if (is_asset_file(curr_path_str)) {
+					response.add_header("Cache-Control", std::format("max-age={}", 6 * 60 * 60));
+				}
 			}
 		}
 		catch (const std::exception& e) {

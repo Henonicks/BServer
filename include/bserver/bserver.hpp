@@ -247,7 +247,10 @@ inline void register_dynamic_endpoints(crow_app_t& app) {
 	CROW_ROUTE(app, "/FUNaments/<int>/leaderboard.html") ([](const crow::request& request, crow::response& response, const int funament_num) {
 		const std::string_view request_relative = std::string_view(request.raw_url).substr(1);
 		const auto serve_leaderboard_file = [&request_relative, &response] {
-			response.set_static_file_info_unsafe(RESOURCES_PATH / request_relative);
+			if (!response.is_completed()) {
+				response.set_static_file_info_unsafe(RESOURCES_PATH / request_relative);
+				response.end();
+			}
 		};
 		try {
 			const stdfs::path relevant_meta_dir = META_PATH / std::format("FUNaments/{}/leaderboard", funament_num);
@@ -272,6 +275,7 @@ inline void register_dynamic_endpoints(crow_app_t& app) {
 					if (!match_file.is_open()) {
 						logger::log("Failed to open the match file!");
 						response.code = INTERNAL_SERVER_ERROR;
+						response.end();
 						return;
 					}
 					const std::string curr_tracker_url = get_tracker_url(funament_num);
@@ -279,6 +283,7 @@ inline void register_dynamic_endpoints(crow_app_t& app) {
 					if (r.status_code / 100 != 2) {
 						logger::log(std::format("Failed to access the tracker! Status: {}, Body: {}", r.status_code, r.text));
 						response.code = INTERNAL_SERVER_ERROR;
+						response.end();
 						return;
 					}
 					match_file << r.text;
@@ -286,6 +291,7 @@ inline void register_dynamic_endpoints(crow_app_t& app) {
 			}
 			else {
 				response.code = NOT_FOUND;
+				response.end();
 				return;
 			}
 			const bool jolly = event_month == 12 || event_month <= 2;
@@ -328,6 +334,7 @@ inline void register_dynamic_endpoints(crow_app_t& app) {
 		}
 		catch (...) {
 			response.code = INTERNAL_SERVER_ERROR;
+			response.end();
 		}
 	});
 
